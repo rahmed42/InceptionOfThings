@@ -1,0 +1,45 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  # Use Debian bookworm as last stable version
+  # https://www.debian.org/releases/index.fr.html
+  config.vm.box = "debian/bookworm64"
+  
+  # Define SSH key configuration for passwordless login
+  config.ssh.insert_key = true
+  
+  # Controller node configuration
+  config.vm.define "ochichepS" do |controller|
+    controller.vm.hostname = "ochichepS"
+    
+    # Configure network
+    controller.vm.network "private_network", ip: "192.168.56.110"
+    
+    # Resource allocation
+    controller.vm.provider "virtualbox" do |vb|
+      vb.memory = 1024
+      vb.cpus = 1
+    end
+
+    # Provision the VM using the external script
+    controller.vm.provision "shell", path: "scripts/server.sh"
+  end
+  
+  # Worker node configuration
+  config.vm.define "ochichepSW" do |worker|
+    worker.vm.hostname = "ochichepSW"
+    
+    # Configure network
+    worker.vm.network "private_network", ip: "192.168.56.111"
+    
+    # Resource allocation
+    worker.vm.provider "virtualbox" do |vb|
+      vb.memory = 1024
+      vb.cpus = 1
+    end
+
+    # Provision the VM using the external script
+    worker.vm.provision "shell", path: "scripts/agent.sh"
+  end
+end
